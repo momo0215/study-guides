@@ -57,6 +57,6 @@ function route(){let[y,s,d]=location.hash.slice(1).split('/');
 }
 let ask;const ib=$('#install');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});ib.onclick=()=>{ask&&ask.prompt();ib.hidden=true};
 if(matchMedia('(display-mode:standalone)').matches)ib.dataset.off='1';
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 paint();addEventListener('hashchange',route);route();
 </script></body></html>
