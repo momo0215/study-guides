@@ -36,7 +36,7 @@ select{max-width:100%}
 .rep{display:inline-block;margin-inline-end:8px;padding:2px 9px;border-radius:99px;border:1px solid currentColor;font-size:12px;font-weight:600;opacity:.75}.rep.hot{background:#d97706;border-color:#d97706;color:#fff;opacity:1}
 </style>
 <script>(()=>{const r=document.documentElement,set=t=>r.dataset.theme=t;let t;try{t=localStorage.getItem('theme')}catch(e){}set(t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));addEventListener('message',e=>{if(e.data&&/^(dark|light)$/.test(e.data.theme))set(e.data.theme)})})()</script>
-</head><body>
+<style>.file{display:flex;justify-content:space-between;gap:10px;text-decoration:none;color:inherit;margin:8px 0}.file small{opacity:.65;white-space:nowrap}#mist .bar span{flex:1 1 100%}</style></head><body>
 <header><button data-t="ex" class="on">Explanations</button><button data-t="bank">443-question bank</button><button data-t="past">Past exams</button></header>
 <main>
 <section id="ex"><p>Explanations of the seven lectures. Tap a title to open it. The topics asked in the 2025 midterm are marked ★.</p>
@@ -102,4 +102,34 @@ function quiz(root,pool,filters,mix){
 }
 quiz($('#bank'),BANK,[{key:'l',opts:[1,2,3,4,5,6,7].map(i=>[String(i),'Lecture '+i]).concat([['all','All lectures']])},{key:'v',opts:[['all','All levels'],['متوسط','Medium'],['صعب','Hard'],['صعب جداً','Very hard']]}],true);
 quiz($('#past'),PAST,[{key:'e',opts:[['all','All past questions']].concat([...new Set(PAST.map(q=>q.e))].map(e=>[e,e]))}],false);
+</script><script>(()=>{const SUB='molbio',KEY='mistakes:'+SUB,FILES=[{"g": "Lectures", "n": "Lectures 1-2: DNA", "u": "files/molbio/part-1.pdf", "s": "6.4 MB"}, {"g": "Lectures", "n": "Lecture 3: DNA replication", "u": "files/molbio/part-2.pdf", "s": "2.3 MB"}, {"g": "Lectures", "n": "Lectures 4-5: Transcription", "u": "files/molbio/part-3.pdf", "s": "1.5 MB"}, {"g": "Lectures", "n": "Lecture 6: Translation", "u": "files/molbio/part-4.pdf", "s": "1.7 MB"}, {"g": "Lectures", "n": "Lecture 7: Mutations", "u": "files/molbio/lecture-7.pdf", "s": "1.6 MB"}];
+const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}count()};
+const head=document.querySelector('header'),main=document.querySelector('main');
+const tab=(id,label)=>{const b=E('button',null,label);b.dataset.t=id;head.append(b);const s=E('section');s.id=id;s.hidden=true;main.append(s);
+ b.onclick=()=>{head.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));main.querySelectorAll(':scope>section').forEach(x=>x.hidden=x!==s);scrollTo(0,0);if(id==='mist')draw()};return[b,s]};
+const[mb,ms]=tab('mist','My mistakes'),[,fs]=tab('files','Files');
+function count(){const n=Object.keys(load()).length;mb.textContent='My mistakes'+(n?' ('+n+')':'')}
+function record(fb){const c=fb.closest('.card.q');if(!c||ms.contains(c))return;
+ const b=c.querySelector('b'),right=c.querySelector('label.ok'),chosen=c.querySelector('input:checked');if(!b||!right||!chosen)return;
+ const q=b.textContent.replace(/^\d+\.\s*/,''),ans=right.textContent.trim(),key=q+'|'+ans,m=load();
+ if(chosen.closest('label')===right)delete m[key];
+ else{const w=fb.cloneNode(true);w.firstElementChild&&w.firstElementChild.remove();m[key]={q,ans,o:[...c.querySelectorAll('label')].map(l=>l.textContent.trim()),why:w.innerHTML}}
+ save(m)}
+new MutationObserver(list=>list.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1&&n.matches('.fb.ok,.fb.no')&&!n.matches('.peek'))record(n)}))).observe(main,{childList:true,subtree:true});
+function draw(){const items=Object.values(load());ms.textContent='';
+ if(!items.length){ms.append(E('p',null,'No mistakes saved. Questions you answer wrong will appear here, on this device.'));return}
+ const bar=E('div','bar card'),again=E('button','on','Restart'),clear=E('button',null,'Clear all');bar.append(E('span',null,items.length+' to review. Answer correctly to remove one.'),again,clear);ms.append(bar);
+ again.onclick=()=>{draw();scrollTo(0,0)};clear.onclick=()=>{if(confirm('Delete all saved mistakes for this subject?')){save({});draw()}};
+ items.forEach((it,n)=>{const c=E('div','card q');c.append(E('b',null,(n+1)+'. '+it.q));
+  const labs=it.o.map(o=>{const l=E('label'),r=E('input');r.type='radio';r.name='m'+n;l.append(r,' '+o);c.append(l);
+   r.onchange=()=>{const ok=o===it.ans;c.querySelectorAll('input').forEach(i=>i.disabled=true);labs.forEach((x,i)=>{if(it.o[i]===it.ans)x.classList.add('ok')});if(!ok)l.classList.add('no');
+    const d=E('div','fb '+(ok?'ok':'no'));d.append(E('div','h',ok?'✔ Correct, removed from your mistakes':'✘ Wrong, correct answer: '+it.ans));const w=E('div');w.innerHTML=it.why;d.append(w);c.append(d);
+    if(ok){const m=load();delete m[it.q+'|'+it.ans];save(m)}};return l});ms.append(c)})}
+const groups={};FILES.forEach(f=>(groups[f.g]=groups[f.g]||[]).push(f));
+for(const g in groups){fs.append(E('h2',null,g));groups[g].forEach(f=>{const a=E('a','card file');a.href=f.u;a.target='_blank';a.rel='noopener';a.append(E('span',null,'📄 '+f.n),E('small',null,f.s));fs.append(a)})}
+if(!FILES.length)fs.append(E('p',null,'No files added for this subject yet.'));
+else fs.prepend(E('p',null,'A file you open once stays available without internet.'));
+count()})();
 </script></body></html>
