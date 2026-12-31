@@ -128,7 +128,7 @@ function draw(){const items=Object.values(load());ms.textContent='';
     const d=E('div','fb '+(ok?'ok':'no'));d.append(E('div','h',ok?'✔ Correct, removed from your mistakes':'✘ Wrong, correct answer: '+it.ans));const w=E('div');w.innerHTML=it.why;d.append(w);c.append(d);
     if(ok){const m=load();delete m[it.q+'|'+it.ans];save(m)}};return l});ms.append(c)})}
 const groups={};FILES.forEach(f=>(groups[f.g]=groups[f.g]||[]).push(f));
-for(const g in groups){fs.append(E('h2',null,g));groups[g].forEach(f=>{const a=E('a','card file');a.href=f.u;a.target='_blank';a.rel='noopener';a.append(E('span',null,'📄 '+f.n),E('small',null,f.s));fs.append(a)})}
+for(const g in groups){fs.append(E('h2',null,g));groups[g].forEach(f=>{const a=E('a','card file');a.href=(location.hostname.endsWith('github.io')?'':'https://momo0215.github.io/study-guides/')+f.u;a.target='_blank';a.rel='noopener';a.append(E('span',null,'📄 '+f.n),E('small',null,f.s));fs.append(a)})}
 if(!FILES.length)fs.append(E('p',null,'No files added for this subject yet.'));
 else fs.prepend(E('p',null,'A file you open once stays available without internet.'));
 count()})();
