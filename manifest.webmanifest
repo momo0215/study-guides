@@ -1,6 +1,6 @@
 {
- "name": "Study Guides",
- "short_name": "Study Guides",
+ "name": "Medical Biophysics",
+ "short_name": "Biophysics",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

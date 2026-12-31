@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Study Guides</title>
+<title>Medical Biophysics</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#4f46e5">
-<meta name="claude:search" content="Study guides for Electromagnetic, Molecular Biology, Signal Analysis and Biostatistics. Pick a subject to read summaries and solve interactive quizzes and past exams, in light or dark mode.">
 <style>
 :root{color-scheme:light;--bg:#f5f6fb;--c:#fff;--t:#161a2d;--m:#646b85;--a:#4f46e5;--l:#e4e6f0;--on:#fff}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0d0f1a;--c:#171a2a;--t:#e8eaf6;--m:#9aa1bd;--a:#9aa2ff;--l:#2a2f45;--on:#11132a}
@@ -16,26 +15,45 @@ nav{display:flex;gap:4px;max-width:862px;margin:0 auto 8px;padding:4px;backgroun
 nav button{flex:1 0 auto;border:0;background:none;border-radius:9px;padding:6px 12px;font-size:.85rem;font-weight:600;color:var(--m);white-space:nowrap}
 nav button.on{background:var(--a);color:var(--on)}
 iframe{flex:1;width:100%;border:0;display:block}iframe[hidden]{display:none}
-main{flex:1;overflow:auto;padding:18px 14px}main[hidden]{display:none}.wrap{max-width:862px;margin:auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
-.sub{display:block;text-align:start;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px}.sub:hover{border-color:var(--a)}.sub b{display:block;font-size:1.05rem;margin:6px 0 2px}.sub span{color:var(--m);font-size:.85rem;display:block}.sub em{font-style:normal;color:#d97706;font-weight:600;font-size:.85rem}
-#install{margin-top:14px;background:var(--a);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font-weight:700}.note{color:var(--m);font-size:.82rem}
+
+nav button{flex:1 1 0;padding:7px 4px}
+main{flex:1;overflow:auto;padding:14px}main[hidden]{display:none}.wrap{max-width:862px;margin:auto}h2{margin:6px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:12px}
+.sub{display:block;text-align:start;background:var(--c);border:1px solid var(--l);border-radius:16px;padding:16px}.sub:hover{border-color:var(--a)}.sub b{display:block;font-size:1.05rem;margin:6px 0 2px}.sub span,.note,.lead{color:var(--m);font-size:.85rem;display:block}.sub em{font-style:normal;color:#d97706;font-weight:600;font-size:.85rem}
+.crumb{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap;max-width:890px;width:100%;margin:auto;padding:6px 14px;font-size:.82rem;color:var(--m)}.crumb[hidden]{display:none}.crumb button{border:0;background:none;padding:2px 0;color:var(--a);font-weight:600}
+#install{margin-top:14px;background:var(--a);color:var(--on);border:0;border-radius:10px;padding:10px 16px;font-weight:700}#install[hidden]{display:none}.note{margin-top:14px}
 </style></head><body>
-<div class="top"><div class="row"><div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></span>Study Guides</div>
+<div class="top"><div class="row"><div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5"/></svg></span>Medical Biophysics</div>
 <button id="mode" type="button"></button></div><nav></nav></div>
-<main><div class="wrap"><h2>Subjects</h2><div class="grid"></div><button id="install" type="button" hidden>📲 Install app</button><p class="note">On iPhone: open in Safari, tap Share, then “Add to Home Screen”. Your mistakes are saved on this device only.</p></div></main>
+<div class="crumb" hidden></div>
+<main><div class="wrap"><h2></h2><span class="lead"></span><div class="grid"></div><button id="install" type="button" hidden>📲 Install app</button><p class="note">On iPhone: open in Safari, tap Share, then “Add to Home Screen”. Your mistakes are saved on this device only.</p></div></main>
 <script>
-const INFO={"biostat": ["📊", "Biostatistics", "Formula summary, MCQ, past exams"], "signal": ["📈", "Signal Analysis", "Explanations, question banks, past exams, essay"], "molbio": ["🧬", "Molecular Biology", "Explanations, question bank, past exam"], "bph": ["🧲", "Electromagnetic", "Explanations, question bank, past exams"]};
-const S={biostat:'Biostatistics',signal:'Signal Analysis',molbio:'Molecular Biology',bph:'Electromagnetic'},nav=document.querySelector('nav'),F={},mode=document.getElementById('mode');
+const DATA={"2": {}, "3": {"biostat": {"name": "Biostatistics", "icon": "📊", "doctors": {"elattar": {"name": "Dr. Hoda Elattar", "desc": "Formula summary, MCQ, past exams, files", "page": "biostat"}}}, "signal": {"name": "Signal Analysis", "icon": "📈", "doctors": {"main": {"name": "Doctor (name to be added)", "desc": "Explanations, question banks, past exams, essay, files", "page": "signal"}}}, "molbio": {"name": "Molecular Biology", "icon": "🧬", "doctors": {"nermeen": {"name": "Dr. Nermeen Salah El-Deen", "desc": "Explanations, question bank, past exam, files", "page": "molbio"}}}, "bph": {"name": "Electromagnetic", "icon": "🧲", "doctors": {"yaseen": {"name": "Dr. Marwa Yaseen", "desc": "Explanations, question bank, past exams, files", "page": "bph"}}}}, "4": {}};
+const $=s=>document.querySelector(s),nav=$('nav'),main=$('main'),crumb=$('.crumb'),grid=$('.grid'),mode=$('#mode'),F={};
 let theme;try{theme=localStorage.getItem('theme')}catch(e){}theme=theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
 const send=f=>f.contentWindow&&f.contentWindow.postMessage({theme},'*');
 function paint(){document.documentElement.dataset.theme=theme;mode.textContent=theme==='dark'?'☀️ Light':'🌙 Dark';for(const k in F)send(F[k])}
 mode.onclick=()=>{theme=theme==='dark'?'light':'dark';try{localStorage.setItem('theme',theme)}catch(e){}paint()};
-const home=document.querySelector('main'),grid=document.querySelector('.grid');{const b=document.createElement('button');b.textContent='Home';b.dataset.k='home';b.onclick=()=>{show('home');try{history.replaceState(null,'','#home')}catch(e){}};nav.append(b)}
-function cards(){grid.textContent='';for(const k in INFO){const[i,n,d]=INFO[k],c=document.createElement('button');c.type='button';c.className='sub';let m=0;try{m=Object.keys(JSON.parse(localStorage.getItem('mistakes:'+k))||{}).length}catch(e){}c.innerHTML=`<div>${i}</div><b>${n}</b><span>${d}</span>`+(m?`<em>${m} mistakes to review</em>`:'');c.onclick=()=>{show(k);try{history.replaceState(null,'','#'+k)}catch(e){}};grid.append(c)}}
-for(const k in S){const b=document.createElement('button');b.textContent=S[k];b.dataset.k=k;b.onclick=()=>{show(k);try{history.replaceState(null,'','#'+k)}catch(e){}};nav.append(b)}
-function show(k){if(!S[k])k='home';home.hidden=k!=='home';if(k==='home')cards();else if(!F[k]){const f=document.createElement('iframe');f.title=S[k];f.onload=()=>send(f);f.src=k+'.html';F[k]=f;document.body.append(f)}
-for(const x in F)F[x].hidden=x!==k;for(const b of nav.children)b.classList.toggle('on',b.dataset.k===k)}
-paint();addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
-let ask;const ib=document.getElementById('install');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});ib.onclick=()=>{ask&&ask.prompt();ib.hidden=true};
+const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
+for(const[h,t]of[['home','Home'],...Object.keys(DATA).map(y=>['y'+y,'Year '+y])]){const b=document.createElement('button');b.textContent=t;b.dataset.k=h;b.onclick=()=>go(h);nav.append(b)}
+const count=p=>{try{return Object.keys(JSON.parse(localStorage.getItem('mistakes:'+p))||{}).length}catch(e){return 0}};
+function card(icon,name,desc,hash,m){const c=document.createElement('button');c.type='button';c.className='sub';c.innerHTML='<div></div><b></b><span></span>';c.children[0].textContent=icon;c.children[1].textContent=name;c.children[2].textContent=desc;if(m){const e=document.createElement('em');e.textContent=m+' mistakes to review';c.append(e)}c.onclick=()=>go(hash);grid.append(c)}
+const n=(x,w)=>x+' '+w+(x===1?'':'s');
+function route(){let[y,s,d]=location.hash.slice(1).split('/');
+ for(const k in DATA)for(const id in DATA[k])if(y===id){location.replace('#y'+k+'/'+id);return}
+ const year=DATA[(y||'').slice(1)],sub=year&&year[s],doc=sub&&sub.doctors[d];
+ const cur=year?y:'home';for(const b of nav.children)b.classList.toggle('on',b.dataset.k===cur);
+ main.hidden=!!doc;for(const k in F)F[k].hidden=!doc||k!==doc.page;
+ crumb.hidden=!sub;crumb.textContent='';
+ if(sub){const link=(t,h)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(h);crumb.append(b,' › ')};link('Year '+y.slice(1),y);if(doc){link(sub.name,y+'/'+s);crumb.append(doc.name)}else crumb.append(sub.name)}
+ if(doc){if(!F[doc.page]){const f=document.createElement('iframe');f.title=sub.name+' - '+doc.name;f.onload=()=>send(f);f.src=doc.page+'.html';F[doc.page]=f;document.body.append(f)}return}
+ grid.textContent='';$('.note').hidden=$('#install').dataset.off==='1';const h2=$('h2'),lead=$('.lead');
+ if(sub){h2.textContent=sub.name;lead.textContent='Choose the doctor';for(const id in sub.doctors){const o=sub.doctors[id];card('👨‍🏫',o.name,o.desc,y+'/'+s+'/'+id,count(o.page))}}
+ else if(year){h2.textContent='Year '+y.slice(1);const ids=Object.keys(year);lead.textContent=ids.length?'Choose a subject':'No subjects added yet.';for(const id of ids){const o=year[id];card(o.icon,o.name,n(Object.keys(o.doctors).length,'doctor'),y+'/'+id,Object.values(o.doctors).reduce((a,x)=>a+count(x.page),0))}}
+ else{h2.textContent='Home';lead.textContent='Medical Biophysics department, years 2 to 4';for(const k in DATA){const c=Object.keys(DATA[k]).length;card('🎓','Year '+k,c?n(c,'subject'):'Coming soon','y'+k,0)}}
+}
+let ask;const ib=$('#install');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});ib.onclick=()=>{ask&&ask.prompt();ib.hidden=true};
+if(matchMedia('(display-mode:standalone)').matches)ib.dataset.off='1';
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+paint();addEventListener('hashchange',route);route();
 </script></body></html>
