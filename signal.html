@@ -124,14 +124,14 @@ quiz($('#past'),PAST,[{key:'e',opts:[['all','All past questions']].concat([...ne
 const es=el('div');es.append(el('h2',null,'Essay questions (think of your answer, then compare)'));
 [...document.querySelectorAll('[data-essay]')].forEach(d=>{const c=el('details');const sm=el('summary',null,d.dataset.essay);sm.append(el('span','more'));c.append(sm);const b=d.cloneNode(true);b.hidden=false;c.className='essay';c.append(b);es.append(c)});
 $('#essay').append(es);
-</script><script>(()=>{const SUB='signal',KEY='mistakes:'+SUB,FILES=[{"g": "Lectures", "n": "Lecture 1", "u": "files/signal/lecture-1.pdf", "s": "8.4 MB"}, {"g": "Lectures", "n": "Lecture 2", "u": "files/signal/lecture-2.pdf", "s": "7.0 MB"}, {"g": "Lectures", "n": "Lecture 3", "u": "files/signal/lecture-3.pdf", "s": "3.1 MB"}, {"g": "Lectures", "n": "Lecture 4", "u": "files/signal/lecture-4.pdf", "s": "2.0 MB"}, {"g": "Exams and question banks", "n": "Question bank for midterm", "u": "files/signal/question-bank-midterm.pdf", "s": "0.3 MB"}, {"g": "Exams and question banks", "n": "Question bank for final (MCQ)", "u": "files/signal/question-bank-final.pdf", "s": "0.2 MB"}, {"g": "Exams and question banks", "n": "Essay questions and answers", "u": "files/signal/essay-answers.pdf", "s": "0.1 MB"}];
+</script><script>(()=>{const SUB='signal',KEY='mistakes:'+SUB;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}count()};
 const head=document.querySelector('header'),main=document.querySelector('main');
 const tab=(id,label)=>{const b=E('button',null,label);b.dataset.t=id;head.append(b);const s=E('section');s.id=id;s.hidden=true;main.append(s);
  b.onclick=()=>{head.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));main.querySelectorAll(':scope>section').forEach(x=>x.hidden=x!==s);scrollTo(0,0);if(id==='mist')draw()};return[b,s]};
-const[mb,ms]=tab('mist','My mistakes'),[,fs]=tab('files','Files');
+const[mb,ms]=tab('mist','My mistakes');
 function count(){const n=Object.keys(load()).length;mb.textContent='My mistakes'+(n?' ('+n+')':'')}
 function record(fb){const c=fb.closest('.card.q');if(!c||ms.contains(c))return;
  const b=c.querySelector('b'),right=c.querySelector('label.ok'),chosen=c.querySelector('input:checked');if(!b||!right||!chosen)return;
@@ -149,9 +149,5 @@ function draw(){const items=Object.values(load());ms.textContent='';
    r.onchange=()=>{const ok=o===it.ans;c.querySelectorAll('input').forEach(i=>i.disabled=true);labs.forEach((x,i)=>{if(it.o[i]===it.ans)x.classList.add('ok')});if(!ok)l.classList.add('no');
     const d=E('div','fb '+(ok?'ok':'no'));d.append(E('div','h',ok?'✔ Correct, removed from your mistakes':'✘ Wrong, correct answer: '+it.ans));const w=E('div');w.innerHTML=it.why;d.append(w);c.append(d);
     if(ok){const m=load();delete m[it.q+'|'+it.ans];save(m)}};return l});ms.append(c)})}
-const groups={};FILES.forEach(f=>(groups[f.g]=groups[f.g]||[]).push(f));
-for(const g in groups){fs.append(E('h2',null,g));groups[g].forEach(f=>{const a=E('a','card file');a.href=(location.hostname.endsWith('github.io')?'':'https://momo0215.github.io/study-guides/')+f.u;a.target='_blank';a.rel='noopener';a.append(E('span',null,'📄 '+f.n),E('small',null,f.s));fs.append(a)})}
-if(!FILES.length)fs.append(E('p',null,'No files added for this subject yet.'));
-else fs.prepend(E('p',null,'A file you open once stays available without internet.'));
 count()})();
 </script></body></html>

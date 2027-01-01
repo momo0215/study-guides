@@ -102,14 +102,14 @@ function quiz(root,pool,filters,mix){
 }
 quiz($('#bank'),BANK,[{key:'l',opts:[1,2,3,4,5,6,7].map(i=>[String(i),'Lecture '+i]).concat([['all','All lectures']])},{key:'v',opts:[['all','All levels'],['متوسط','Medium'],['صعب','Hard'],['صعب جداً','Very hard']]}],true);
 quiz($('#past'),PAST,[{key:'e',opts:[['all','All past questions']].concat([...new Set(PAST.map(q=>q.e))].map(e=>[e,e]))}],false);
-</script><script>(()=>{const SUB='molbio',KEY='mistakes:'+SUB,FILES=[{"g": "Lectures", "n": "Lectures 1-2: DNA", "u": "files/molbio/part-1.pdf", "s": "6.4 MB"}, {"g": "Lectures", "n": "Lecture 3: DNA replication", "u": "files/molbio/part-2.pdf", "s": "2.3 MB"}, {"g": "Lectures", "n": "Lectures 4-5: Transcription", "u": "files/molbio/part-3.pdf", "s": "1.5 MB"}, {"g": "Lectures", "n": "Lecture 6: Translation", "u": "files/molbio/part-4.pdf", "s": "1.7 MB"}, {"g": "Lectures", "n": "Lecture 7: Mutations", "u": "files/molbio/lecture-7.pdf", "s": "1.6 MB"}];
+</script><script>(()=>{const SUB='molbio',KEY='mistakes:'+SUB;
 const E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(m))}catch(e){}count()};
 const head=document.querySelector('header'),main=document.querySelector('main');
 const tab=(id,label)=>{const b=E('button',null,label);b.dataset.t=id;head.append(b);const s=E('section');s.id=id;s.hidden=true;main.append(s);
  b.onclick=()=>{head.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));main.querySelectorAll(':scope>section').forEach(x=>x.hidden=x!==s);scrollTo(0,0);if(id==='mist')draw()};return[b,s]};
-const[mb,ms]=tab('mist','My mistakes'),[,fs]=tab('files','Files');
+const[mb,ms]=tab('mist','My mistakes');
 function count(){const n=Object.keys(load()).length;mb.textContent='My mistakes'+(n?' ('+n+')':'')}
 function record(fb){const c=fb.closest('.card.q');if(!c||ms.contains(c))return;
  const b=c.querySelector('b'),right=c.querySelector('label.ok'),chosen=c.querySelector('input:checked');if(!b||!right||!chosen)return;
@@ -127,9 +127,5 @@ function draw(){const items=Object.values(load());ms.textContent='';
    r.onchange=()=>{const ok=o===it.ans;c.querySelectorAll('input').forEach(i=>i.disabled=true);labs.forEach((x,i)=>{if(it.o[i]===it.ans)x.classList.add('ok')});if(!ok)l.classList.add('no');
     const d=E('div','fb '+(ok?'ok':'no'));d.append(E('div','h',ok?'✔ Correct, removed from your mistakes':'✘ Wrong, correct answer: '+it.ans));const w=E('div');w.innerHTML=it.why;d.append(w);c.append(d);
     if(ok){const m=load();delete m[it.q+'|'+it.ans];save(m)}};return l});ms.append(c)})}
-const groups={};FILES.forEach(f=>(groups[f.g]=groups[f.g]||[]).push(f));
-for(const g in groups){fs.append(E('h2',null,g));groups[g].forEach(f=>{const a=E('a','card file');a.href=(location.hostname.endsWith('github.io')?'':'https://momo0215.github.io/study-guides/')+f.u;a.target='_blank';a.rel='noopener';a.append(E('span',null,'📄 '+f.n),E('small',null,f.s));fs.append(a)})}
-if(!FILES.length)fs.append(E('p',null,'No files added for this subject yet.'));
-else fs.prepend(E('p',null,'A file you open once stays available without internet.'));
 count()})();
 </script></body></html>
