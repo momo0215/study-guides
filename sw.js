@@ -1,4 +1,4 @@
-const V='sg-61151565',CORE=["./", "index.html", "biostat.html", "signal.html", "molbio.html", "bph.html", "bioinfo.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const V='sg-57a7fac7',CORE=["./", "index.html", "biostat.html", "signal.html", "molbio.html", "bph.html", "bioinfo.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('sg-')&&n!==V&&n!=='sg-files').map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
