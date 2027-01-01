@@ -110,4 +110,26 @@ function draw(){const items=Object.values(load());ms.textContent='';
     const d=E('div','fb '+(ok?'ok':'no'));d.append(E('div','h',ok?'✔ Correct, removed from your mistakes':'✘ Wrong, correct answer: '+it.ans));const w=E('div');w.innerHTML=it.why;d.append(w);c.append(d);
     if(ok){const m=load();delete m[it.q+'|'+it.ans];save(m)}};return l});ms.append(c)})}
 count()})();
-</script></body></html>
+</script><style>
+#ex .toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:start;margin:0 0 18px}
+#ex .grp{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:10px}
+#ex .grp strong{display:block;font-size:.78rem;color:var(--m);text-transform:uppercase;letter-spacing:.04em;padding:0 6px 4px}
+#ex .toc a{display:flex;gap:8px;align-items:center;border:0;background:none;border-radius:8px;padding:5px 6px;font-size:.84rem;line-height:1.35;white-space:normal;color:var(--t)}
+#ex .toc a:hover{background:var(--bg);color:var(--a)}
+#ex .toc i{font-style:normal;flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--l);color:var(--a);font-size:.72rem;font-weight:700}
+#ex .part{direction:ltr;text-align:left;margin:24px 0 10px;font-size:1.1rem;color:var(--t);border-bottom:2px solid var(--a);padding-bottom:4px}
+#ex .topic{margin-bottom:14px}
+#ex .topic h2{background:none;color:var(--a);border-bottom:1px solid var(--l);padding:9px 14px;font-size:1rem}
+#ex .topic h2 span{background:var(--a);color:var(--c);border-radius:6px;min-width:24px;line-height:24px;font-size:.8rem}
+#ex .law{grid-template-columns:220px 1fr;gap:14px;padding:8px 14px}
+#ex .law:nth-child(odd){background:none}#ex .law:first-of-type{border-top:0}
+#ex .law .name{font-size:.8rem}#ex .eq{border-inline-start:2px solid var(--l);padding-inline-start:14px}
+@media(max-width:560px){#ex .law{grid-template-columns:1fr;gap:2px}}
+</style>
+<script>(()=>{const ex=document.getElementById('ex'),toc=ex&&ex.querySelector('.toc');if(!toc)return;
+const links=[...toc.querySelectorAll('a')];toc.textContent='';
+for(const[title,ids]of[['Probability basics',['s1','s2','s3','s4']],['Random variables',['s5','s6']],['Distributions and tables',['s7','s8','s9','s10','s11','sz']]]){
+ const box=document.createElement('div'),h=document.createElement('strong');box.className='grp';h.textContent=title;box.append(h);
+ for(const id of ids){const a=links.find(x=>x.getAttribute('href')==='#'+id);if(!a)continue;const n=document.createElement('i');n.textContent=id==='sz'?'Z':id.slice(1);const t=document.createElement('span');t.textContent=a.textContent;a.textContent='';a.append(n,t);box.append(a)}
+ toc.append(box);const first=document.getElementById(ids[0]);if(first){const p=document.createElement('h3');p.className='part';p.textContent=title;first.before(p)}}})();</script>
+</body></html>
