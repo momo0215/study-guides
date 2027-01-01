@@ -61,14 +61,28 @@ function route(){let[y,s,d]=location.hash.slice(1).split('/');
  if(sub){const link=(t,h)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>go(h);crumb.append(b,' › ')};link('Year '+y.slice(1),y);if(doc){link(sub.name,y+'/'+s);crumb.append(doc.name)}else if(d==='files'){link(sub.name,y+'/'+s);crumb.append('Files')}else crumb.append(sub.name)}
  if(page){if(!F[page]){const f=document.createElement('iframe');f.title=sub.name+' - '+doc.name;f.onload=()=>send(f);f.src=doc.page+'.html';F[doc.page]=f;document.body.append(f)}return}
  grid.textContent='';scrollReset();$('.note').hidden=$('#install').dataset.off==='1';const h2=$('h2'),lead=$('.lead');
- if(sub&&d==='files'){h2.textContent=sub.name+' files';lead.textContent=hasFiles(sub)?(sub.files.length?'A site file you open once works without internet. ':'')+'Drive files need internet.':'No files added yet.';showFiles(sub)}
+ if(sub&&d==='files'){h2.textContent=sub.name+' files';lead.textContent=hasFiles(sub)?(sub.files.length?'A site file you open once works without internet. ':'')+'Drive files need internet.'+(updated?' List updated '+updated+'.':''):'No files added yet.';showFiles(sub)}
  else if(doc){h2.textContent=doc.name;lead.textContent=hasFiles(sub)?'Open Files to see the material.':'No content added yet.';filesCard(sub,y,s)}
  else if(sub){h2.textContent=sub.name;lead.textContent=Object.keys(sub.doctors).length?'Choose the doctor':'No doctor or content added yet.';for(const id in sub.doctors){const o=sub.doctors[id];card('👨‍🏫',o.name,o.desc,y+'/'+s+'/'+id,count(o.page))}filesCard(sub,y,s)}
  else if(year){h2.textContent='Year '+y.slice(1);lead.textContent='Choose a subject';for(const[t,label]of[[1,'First term'],[2,'Second term']]){const h=document.createElement('h3');h.textContent=label;grid.append(h);const ids=Object.keys(year).filter(id=>year[id].term===t);if(!ids.length){const e=document.createElement('span');e.className='lead';e.textContent='No subjects added yet.';grid.append(e)}for(const id of ids){const o=year[id];card(o.icon,o.name,Object.values(o.doctors).map(x=>x.name).join(' • ')||'Doctor not added yet',y+'/'+id,Object.values(o.doctors).reduce((a,x)=>a+count(x.page),0))}}}
- else{h2.textContent='Home';lead.textContent='Medical Biophysics department, years 2 to 4';for(const k in DATA){const c=Object.keys(DATA[k]).length;card('🎓','Year '+k,c?n(c,'subject'):'Coming soon','y'+k,0)}drive([['All files on Drive','https://drive.google.com/drive/folders/1aVZeR40xVqGg937hJcCzX6UK0UbsX9tZ']]);if(UNI.length){head('University documents');for(const g of UNI)for(const f of g.files)row(f.n,f.u,f.s,f.i)}}
+ else{h2.textContent='Home';lead.textContent='Medical Biophysics department, years 2 to 4';for(const k in DATA){const c=Object.keys(DATA[k]).length;card('🎓','Year '+k,c?n(c,'subject'):'Coming soon','y'+k,0)}drive([['All files on Drive','https://drive.google.com/drive/folders/1aVZeR40xVqGg937hJcCzX6UK0UbsX9tZ']]);if(uni.length){head('University documents');for(const g of uni)for(const f of g.files)row(f.n,f.u,f.s,f.i)}}
 }
 let ask;const ib=$('#install');addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ib.hidden=false});ib.onclick=()=>{ask&&ask.prompt();ib.hidden=true};
 if(matchMedia('(display-mode:standalone)').matches)ib.dataset.off='1';
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const LIVE='https://script.google.com/macros/s/AKfycbwwPjCy7EI-CIvz9befnDp5-mt_Gbkukg6GgrnVp-1eB7490XxoZ3jMGZ4OwpFKOriG0w/exec',MAP={"cell culture": "culture", "electricity in biological": "electricity", "electronics i": "electronics", "microbiology": "microbio", "modern physics": "modern", "practical biomedical i": "practbio1", "practical biomedical ii": "practbio2", "radiation physics": "radphys", "(odes)ordinary differential equations": "ode", "biophysics": "biophysics", "data science": "datasci", "organic chemistry i": "organic", "physical optics": "optics", "physiology": "physiology", "practical physiology": "physiology", "practical physics iii": "practical3", "thermodynamics": "thermo", "قضايا مجتمعية": "society", "electromagnetic": "bph", "biostatistics": "biostat", "bioinformatics": "bioinfo", "molecular biology": "molbio", "environmental": "environment", "membrane biophysics": "membrane", "radiobiology": "radbio", "solid state l": "solid", "uni": "uni"};
+let uni=UNI,updated='';
+const clean=s=>String(s).normalize('NFKC').replace(/\u200b/g,'').replace(/[『』"“”]/g,' ').replace(/\s+/g,' ').trim();
+const icon=m=>/video/.test(m)?'🎬':/audio/.test(m)?'🎧':/image/.test(m)?'🖼️':/presentation|powerpoint/.test(m)?'📊':/shortcut/.test(m)?'🔗':'📄';
+const order=new Intl.Collator('en',{numeric:true,sensitivity:'base'}).compare;
+function useLive(data){if(!data||!Array.isArray(data.rows)||!data.rows.length)return false;const T={};
+ for(const[path,name,mime,mb,url]of data.rows){if(!/^https:\/\/(drive|docs)\.google\.com\//.test(url))continue;const p=String(path).split('/').map(clean),i=p.findIndex(x=>MAP[x.toLowerCase()]);
+  let id,rest;if(i<0){id='uni';rest=['Other files',...p.slice(1)]}else{id=MAP[p[i].toLowerCase()];rest=p.slice(i+1);if(p[i].toLowerCase()==='practical physiology')rest=['Practical',...rest]}
+  const g=rest.join(' › ')||'Files';((T[id]=T[id]||{})[g]=T[id][g]||[]).push({n:clean(name),u:url,s:!mb?'':mb>=.1?Number(mb).toFixed(1)+' MB':'<0.1 MB',i:icon(String(mime))})}
+ const list=id=>Object.keys(T[id]||{}).sort(order).map(g=>({folder:g,files:T[id][g].sort((a,b)=>order(a.n,b.n))}));
+ for(const y in DATA)for(const id in DATA[y])DATA[y][id].tree=list(id);uni=list('uni');
+ updated=new Date(data.updated).toLocaleDateString('en-GB');return true}
+try{useLive(JSON.parse(localStorage.getItem('inventory')))}catch(e){}
+fetch(LIVE).then(r=>r.json()).then(d=>{if(!useLive(d))return;try{localStorage.setItem('inventory',JSON.stringify(d))}catch(e){}route()}).catch(()=>{});
 paint();addEventListener('hashchange',route);route();
 </script></body></html>
