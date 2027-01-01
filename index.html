@@ -75,11 +75,24 @@ let uni=UNI,updated='';
 const clean=s=>String(s).normalize('NFKC').replace(/\u200b/g,'').replace(/[『』"“”]/g,' ').replace(/\s+/g,' ').trim();
 const icon=m=>/video/.test(m)?'🎬':/audio/.test(m)?'🎧':/image/.test(m)?'🖼️':/presentation|powerpoint/.test(m)?'📊':/shortcut/.test(m)?'🔗':'📄';
 const order=new Intl.Collator('en',{numeric:true,sensitivity:'base'}).compare;
-function useLive(data){if(!data||!Array.isArray(data.rows)||!data.rows.length)return false;const T={};
- for(const[path,name,mime,mb,url]of data.rows){if(!/^https:\/\/(drive|docs)\.google\.com\//.test(url))continue;const p=String(path).split('/').map(clean),i=p.findIndex(x=>MAP[x.toLowerCase()]);
-  let id,rest;if(i<0){id='uni';rest=['Other files',...p.slice(1)]}else{id=MAP[p[i].toLowerCase()];rest=p.slice(i+1);if(p[i].toLowerCase()==='practical physiology')rest=['Practical',...rest]}
+const YEAR=[[/\b(second|2nd) year\b/i,2],[/\b(third|3rd) year\b/i,3],[/\b(fourth|4th|forth) year\b/i,4]];
+for(const y in DATA)for(const id in DATA[y])MAP[DATA[y][id].name.toLowerCase()]??=id;
+for(const[n,id]of Object.entries({'signal analysis':'signal','quantum':'quantum','numerical methods':'numerical','spectroscopy':'spectro','computational':'computational','biomedical 3':'biomed3','physiology 2':'physiology2','cell structure':'cell','scientific writing':'writing','societal issues':'society','environmental biophysics':'environment','solid state i':'solid','radiotherapy':'radiotherapy','atomic physics':'atomic','modern biology':'modernbio','biomaterials':'biomaterials','immunology':'immunology','laser':'laser','laser physics':'laser','neutrons':'neutrons','pharmacology':'pharma','anatomy':'anatomy','cancer biology':'cancer'}))if(Object.values(DATA).some(y=>y[id]))MAP[n]??=id;
+function place(p,added){const known=x=>MAP[x.toLowerCase()];
+ let year=0,i=0;for(;i<p.length&&!year;i++)year=(YEAR.find(([r])=>r.test(p[i]))||[])[1]||0;
+ let term=1;if(year&&i<p.length&&/semester|term|ترم/i.test(p[i])){term=/second semester|second term|الثاني|التاني/i.test(p[i])?2:1;i++}
+ if(!year||i>=p.length){const k=p.findIndex(known);return k<0?['uni',['Other files',...p.slice(1)]]:[known(p[k]),p.slice(k+1)]}
+ const name=p[i];let id=known(name),rest=p.slice(i+1);
+ if(!id){id='new-'+name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'');added[id]={year,term,name}}
+ if(name.toLowerCase()==='practical physiology')rest=['Practical',...rest];
+ return[id,rest]}
+function useLive(data){if(!data||!Array.isArray(data.rows)||!data.rows.length)return false;const T={},added={};
+ for(const y in DATA)for(const id in DATA[y])if(DATA[y][id].auto)delete DATA[y][id];
+ for(const[path,name,mime,mb,url]of data.rows){if(!/^https:\/\/(drive|docs)\.google\.com\//.test(url))continue;
+  const p=String(path).split('/').map(clean),[id,rest]=place(p,added);
   const g=rest.join(' › ')||'Files';((T[id]=T[id]||{})[g]=T[id][g]||[]).push({n:clean(name),u:url,s:!mb?'':mb>=.1?Number(mb).toFixed(1)+' MB':'<0.1 MB',i:icon(String(mime))})}
  const list=id=>Object.keys(T[id]||{}).sort(order).map(g=>({folder:g,files:T[id][g].sort((a,b)=>order(a.n,b.n))}));
+ for(const id in added){const a=added[id];DATA[a.year][id]={name:a.name,term:a.term,icon:'📘',doctors:{},files:[],drive:[],tree:[],auto:true}}
  for(const y in DATA)for(const id in DATA[y])DATA[y][id].tree=list(id);uni=list('uni');
  updated=new Date(data.updated).toLocaleDateString('en-GB');return true}
 try{useLive(JSON.parse(localStorage.getItem('inventory')))}catch(e){}
